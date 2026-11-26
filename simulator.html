@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeStep Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lively school-exhibition demo that still behaves exactly like the real firmware
+   IDEA: a lab bench: the shoe, the street it walks on, and the three phones that receive the SOS
+   PICTURE: big tappable shoe with glowing parts, a live street map with a walking dot, phones filling with messages
+   COLOUR and TYPE: plum ground bands, magenta accent, sunshine yellow highlight; Poppins headings, Inter body
+   LAYOUT: title band, then shoe | map | phones in one row (stacks on phones), serial monitor + numbers below */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff7fb,#160611);--card:light-dark(#ffffff,#241020);--ink:light-dark(#22101c,#fbe9f3);
+ --mut:light-dark(#6b5b66,#c9a9bc);--line:light-dark(#f0d6e4,#3d1d33);--plum:#2a0a1f;--mag:#e11d74;--yel:#ffc93c;--mint:#14b8a6;--vio:#7c3aed;--ok:#16a34a;--bad:#e11d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:linear-gradient(120deg,#2a0a1f,#8e1253);color:#fff;padding:22px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,46px);font-weight:800}
+.top p{margin:4px 0 0;color:#ffd6ea;max-width:62ch}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.topreset{min-height:44px;padding:6px 18px;border-radius:999px;border:0;background:#ffc93c;color:#2a0a1f;font:700 15px Poppins,Inter,sans-serif;cursor:pointer}
+.topreset:hover{background:#ffe08a}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+main{padding:20px max(4vw,16px) 40px;max-width:1500px;margin:auto;display:grid;gap:18px}
+.row{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.phones{grid-column:1/-1}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 6px 24px rgba(80,10,50,.07)}
+.card h2{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card h2 small{font:500 13px Inter,sans-serif;color:var(--mut)}
+.fig{position:relative}
+#shoe{width:100%;height:auto;display:block}
+.bigbtn{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--mag);color:#fff;font:700 19px Poppins,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 #9d174d;transition:transform .05s}
+.bigbtn.down{transform:translateY(5px);box-shadow:0 1px 0 #9d174d}
+.bigbtn small{display:block;font:500 13px Inter,sans-serif;opacity:.85}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:14px;font-weight:500}
+.tog input{width:20px;height:20px;accent-color:var(--mag)}
+button.sec{min-height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 12px}
+button.sec:hover{border-color:var(--mag)}
+button:focus-visible,.tog:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.speed{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
+.speed button{min-height:40px;min-width:54px}
+.speed button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+#map{width:100%;height:auto;display:block;border-radius:16px;background:light-dark(#f6eef2,#1c0c18)}
+.loc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--mut)}
+.loc b{color:var(--ink);font-variant-numeric:tabular-nums}
+.phones{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-content:start}
+.phone{border:6px solid var(--plum);border-radius:26px;background:light-dark(#fdf3f8,#120710);display:flex;flex-direction:column;height:280px;overflow:hidden}
+.phone header{background:var(--plum);color:#fff;padding:6px 12px 8px;font-size:13px;display:flex;justify-content:space-between}
+.phone header b{font:600 14px Poppins,sans-serif}
+.msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 10px;font-size:13px;line-height:1.4;animation:pop .35s ease}
+.msg.sos{border-color:var(--mag)}.msg.safe{border-color:var(--ok)}
+.msg a{color:var(--mag);word-break:break-all}.msg time{display:block;font-size:11px;color:var(--mut);text-align:right}
+.empty{color:var(--mut);font-size:13px;text-align:center;margin:auto}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}}
+.bottom{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.bottom{grid-template-columns:minmax(0,1fr)}}
+#log{background:#120710;color:#c7f9d8;font:13px/1.5 ui-monospace,Consolas,monospace;border-radius:14px;padding:12px;height:230px;overflow-y:auto;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat b{font:700 clamp(20px,2.4vw,26px) Poppins,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+.hint{margin-top:14px;border-radius:16px;padding:14px 16px;background:light-dark(#fdf2f8,#2e1028);font:600 17px/1.35 Poppins,Inter,sans-serif}
+.hint.cd{background:#ffc93c;color:#2a0a1f}.hint.act{background:#e11d74;color:#fff}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="top">
+ <div><a href="./" style="color:#ffd6ea;font-size:14px;text-decoration:none">← SafeStep home</a><h1>SafeStep simulator</h1>
+ <p>Try the smart shoe: tap the hidden button 3 times, or hold it for 3 seconds, and watch the SOS reach the family. Built by Nazaahah (Std 12) and Fariha (Std 8), Azaan International School.</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <span class="pill"><span class="dot" id="stDot"></span><span id="stName">IDLE</span></span>
+  <span class="pill">Time <span id="clock">18:30:00</span></span>
+  <button class="topreset" id="reset2" title="Start the simulation again">↺ Reset</button>
+ </div>
+</div>
+<main>
+ <div class="row">
+  <section class="card">
+   <h2>The shoe <small>tap the pink button below</small></h2>
+   <div class="fig"><svg id="shoe" viewBox="0 0 600 300" role="img" aria-label="Side view of the SafeStep shoe">
+    <defs><radialGradient id="glow"><stop offset="0" stop-color="#ffc93c" stop-opacity=".9"/><stop offset="1" stop-color="#ffc93c" stop-opacity="0"/></radialGradient></defs>
+    <path d="M40,220 C35,185 70,168 130,158 L270,138 C310,131 338,94 366,74 L483,66 C508,66 518,89 523,119 L540,220 Z" fill="#fce7f3" stroke="#9d174d" stroke-width="3"/>
+    <path d="M366,74 C386,94 446,99 483,66" fill="none" stroke="#9d174d" stroke-width="2.5"/>
+    <path d="M175,150 L200,180 M210,145 L235,175 M245,140 L270,170" stroke="#f9a8d4" stroke-width="6" stroke-linecap="round"/>
+    <rect x="32" y="220" width="515" height="34" rx="15" fill="#334155"/>
+    <line x1="52" y1="212" x2="530" y2="212" stroke="#9d174d" stroke-width="2" stroke-dasharray="9 6"/>
+    <circle id="btnGlow" cx="125" cy="207" r="34" fill="url(#glow)" opacity="0"/>
+    <rect id="btnPart" x="102" y="200" width="46" height="10" rx="3" fill="#be185d"/>
+    <rect x="245" y="226" width="110" height="20" rx="5" fill="#f59e0b"/>
+    <rect id="batFill" x="247" y="228" width="106" height="16" rx="4" fill="#16a34a" opacity=".55"/>
+    <rect x="418" y="190" width="100" height="58" rx="9" fill="#6d28d9"/>
+    <circle id="led" cx="502" cy="203" r="7" fill="#3b0764" stroke="#fff" stroke-width="1.5"/>
+    <text x="430" y="226" fill="#fff" font-size="13" font-family="Inter">Nano+GSM</text>
+    <rect x="455" y="104" width="46" height="18" rx="4" fill="#047857"/>
+    <g id="sats" opacity=".25"><path d="M478,96 q12,-14 24,0 M472,88 q18,-22 36,0" fill="none" stroke="#14b8a6" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="waves" opacity="0"><path d="M545,175 q14,20 0,40 M558,165 q22,30 0,60 M571,155 q30,40 0,80" fill="none" stroke="#e11d74" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M148,205 C210,205 220,236 245,236 M355,236 C390,236 400,219 418,219 M478,190 L478,122" fill="none" stroke="#22101c" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+    <text x="70" y="285" font-size="14" fill="currentColor" font-family="Inter">button</text>
+    <text x="262" y="285" font-size="14" fill="currentColor" font-family="Inter">battery</text>
+    <text x="425" y="285" font-size="14" fill="currentColor" font-family="Inter">electronics</text>
+    <text x="440" y="96" font-size="14" fill="currentColor" font-family="Inter" text-anchor="end">GPS</text>
+   </svg></div>
+   <button class="bigbtn" id="press" aria-label="Hidden SOS button">Press the hidden button<small>tap · tap · tap, or hold — keyboard: <kbd>Space</kbd></small></button>
+   <div class="ctrls">
+    <label class="tog"><input type="checkbox" id="loud"> LOUD mode (siren)</label>
+    <label class="tog"><input type="checkbox" id="heelOn"> Heel-tap trigger</label>
+    <button class="sec" id="heel">Stamp heel <kbd>H</kbd></button>
+    <label class="tog"><input type="checkbox" id="sound"> Play sounds</label>
+   </div>
+   <div class="hint" id="hint" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+   <h2>Where she is <small id="gpsTxt">GPS: searching…</small></h2>
+   <div class="fig"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="Simulated street map with the wearer's position"></svg></div>
+   <div class="loc"><span>Lat <b id="lat">–</b></span><span>Lng <b id="lng">–</b></span><span>Fix age <b id="age">–</b></span></div>
+   <div class="ctrls">
+    <label class="tog"><input type="checkbox" id="indoor"> Go indoors (GPS lost)</label>
+    <label class="tog"><input type="checkbox" id="net" checked> 2G network available</label>
+   </div>
+   <div class="speed">Time speed:
+    <button class="sec on" data-s="1">1×</button><button class="sec" data-s="10">10×</button><button class="sec" data-s="60">60×</button>
+    <span>(fast-forward pauses while you press or during the countdown)</span></div>
+  </section>
+
+  <section class="phones" id="phones" aria-label="Guardians' phones"></section>
+ </div>
+
+ <div class="bottom">
+  <section class="card">
+   <h2>Serial monitor <small>what the Arduino prints</small></h2>
+   <div id="log" role="log" aria-live="polite"></div>
+  </section>
+  <section class="card">
+   <h2>Numbers <small>live</small></h2>
+   <div class="stats">
+    <div class="stat"><span>SMS delivered</span><b id="sSms">0</b></div>
+    <div class="stat"><span>Updates sent</span><b id="sUpd">0 / 5</b></div>
+    <div class="stat"><span>Next update in</span><b id="sNext">–</b></div>
+    <div class="stat"><span>Battery (est. 90 mA)</span><b id="sBat">100%</b><div class="meter"><i id="batBar" style="width:100%"></i></div></div>
+   </div>
+   <div class="ctrls">
+    <button class="sec" id="demo">▶ Auto demo</button>
+    <button class="sec" id="reset">↺ Reset</button>
+   </div>
+   <p class="note">Same rules as SafeStep.ino: 3 presses in 2.5 s or a 3 s hold → 5 s countdown (one press cancels) → SOS to 3 guardians → update every 2 min (5 times); 5 s hold sends “I am safe”. Map, names and numbers are simulated.</p>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+// ---- settings copied from SafeStep.ino ----
+const PRESS_WINDOW=2500, LONG_PRESS=3000, SAFE_PRESS=5000, COUNTDOWN=5000, UPDATE_EVERY=120000, NUM_UPDATES=5, SIREN=30000;
+const USER="Riya";
+const GUARD=[{n:"Mom",num:"+91 98xxx xx101"},{n:"Dad",num:"+91 98xxx xx102"},{n:"Sister",num:"+91 98xxx xx103"}];
+const START_CLOCK=18*3600+30*60; // 18:30 simulated
+let now, state, stateStart, lastUpdate, updatesSent, pressed, pressStart, longHandled, pressCount, firstPress;
+let tapCount, firstTap, lastTap, haveFix, lastLat, lastLng, lastFix, fixAt, walkD, queue, smsCount, speed=1, bat;
+const map=$('map'), log=$('log');
+
+// ---- map: simple drawn streets + a walking route ----
+const route=[[40,380],[150,380],[150,250],[330,250],[330,120],[470,120],[470,40],[570,40]];
+const segs=[];let total=0;
+for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,L,s:total});total+=L}
+const BASE={lat:17.3990,lng:78.4160}, MPP=2; // demo coordinates, 2 m per map unit
+function posAt(d){d=d%total;const g=segs.find(s=>d<=s.s+s.L)||segs[segs.length-1];const t=(d-g.s)/g.L;return[g.a[0]+(g.b[0]-g.a[0])*t,g.a[1]+(g.b[1]-g.a[1])*t]}
+function toLL([x,y]){return{lat:BASE.lat+((420-y)*MPP)/111000,lng:BASE.lng+(x*MPP)/(111000*Math.cos(BASE.lat*Math.PI/180))}}
+map.innerHTML=`
+ <rect x="0" y="0" width="600" height="420" fill="none"/>
+ <path d="M0,300 C120,280 200,330 330,320 S520,300 600,330 L600,360 C520,330 420,350 330,350 S120,310 0,330Z" fill="#7dd3fc" opacity=".45"/>
+ ${[[0,380,600,380],[150,0,150,420],[0,250,600,250],[330,0,330,420],[0,120,600,120],[470,0,470,420],[0,40,600,40]].map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#d9c2cf" stroke-width="16" stroke-linecap="round"/>`).join('')}
+ ${[[30,280,90,60],[180,270,120,40],[360,140,90,90],[200,140,100,80],[500,140,80,90],[180,40,120,60],[40,40,80,60],[360,40,80,60],[500,260,80,100]].map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="10" fill="#e9d5e1" opacity=".8"/>`).join('')}
+ <polyline points="${route.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e11d74" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+ <g font-family="Inter" font-size="14" fill="#6b5b66"><text x="38" y="408">Bus stop</text><text x="200" y="238">Market</text><text x="372" y="112">Underpass</text><text x="500" y="30">Home</text></g>
+ <circle id="lastPin" r="9" fill="none" stroke="#7c3aed" stroke-width="3" opacity="0"/>
+ <circle id="pulse" r="10" fill="#e11d74" opacity=".25"/><circle id="me" r="9" fill="#e11d74" stroke="#fff" stroke-width="3"/>`;
+
+// ---- phones ----
+$('phones').innerHTML=GUARD.map((g,i)=>`<div class="phone"><header><b>${g.n}</b><span>${g.num}</span></header><div class="msgs" id="ph${i}"><p class="empty">No messages yet</p></div></div>`).join('');
+
+// ---- helpers ----
+const clk=t=>{const s=Math.floor(START_CLOCK+t/1000);return[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function out(t){log.textContent+=`[${clk(now)}] ${t}\n`;log.scrollTop=log.scrollHeight}
+function locationText(){
+ if(!haveFix) return "Location not available yet (no GPS signal).";
+ let s=`Location: https://maps.google.com/?q=${lastLat.toFixed(6)},${lastLng.toFixed(6)}`;
+ const age=Math.floor((now-lastFix)/60000); if(age>0) s+=` (${age} min old)`; return s}
+const sosMsg=u=>(u?"SOS UPDATE from ":"SOS! ")+USER+(u?". ":" needs help. ")+locationText();
+const safeMsg=()=>`${USER} is SAFE now. Please ignore the earlier SOS. `+locationText();
+function sendToAll(text,kind){
+ out(text);
+ GUARD.forEach((g,i)=>queue.push({at:now+2000+i*3000,i,text,kind}));
+}
+function deliver(m){
+ if(!$('net').checked){out(`AT+CMGS to ${GUARD[m.i].num} → ERROR (no 2G network)`);return}
+ const box=$('ph'+m.i);box.querySelector('.empty')?.remove();
+ const el=document.createElement('div');el.className='msg '+m.kind;
+ const parts=m.text.split(/(https:\/\/\S+)/);
+ parts.forEach(p=>{if(p.startsWith('https://')){const a=document.createElement('a');a.href=p;a.target='_blank';a.rel='noopener';a.textContent=p;el.append(a)}else el.append(p)});
+ const t=document.createElement('time');t.textContent=clk(now);el.append(t);
+ box.append(el);box.scrollTop=box.scrollHeight;smsCount++;out(`SMS sent to ${GUARD[m.i].num}`);
+}
+// ---- state machine (mirrors loop()) ----
+function setState(s){state=s;stateStart=now;$('stName').textContent=s;
+ $('stDot').style.background={IDLE:'#94a3b8',COUNTDOWN:'#ffc93c',ACTIVE:'#e11d74'}[s]}
+function startCountdown(){setState('COUNTDOWN');out('Countdown started - press once to cancel')}
+function startSOS(){setState('ACTIVE');lastUpdate=now;updatesSent=0;out('SOS ACTIVE');sendToAll(sosMsg(false),'sos')}
+function handle(ev){ // 1 triple, 2 long, 3 safe-hold, 4 single
+ if(state==='IDLE'&&(ev===1||ev===2)) startCountdown();
+ else if(state==='COUNTDOWN'&&ev===4){setState('IDLE');out('SOS cancelled');beep(400)}
+ else if(state==='ACTIVE'&&ev===3){sendToAll(safeMsg(),'safe');setState('IDLE');out('SOS stopped - user safe');siren(false)}
+}
+function press(){if(pressed)return;pressed=true;pressStart=now;longHandled=false;$('press').classList.add('down');audioInit()}
+function release(){if(!pressed)return;pressed=false;$('press').classList.remove('down');
+ if(longHandled)return;if(now-pressStart<=30)return;
+ let ev=4;if(pressCount===0||now-firstPress>PRESS_WINDOW){pressCount=0;firstPress=now}
+ pressCount++;if(pressCount>=3&&state==='IDLE'){ev=1;pressCount=0}
+ handle(ev)}
+function heel(){if(!$('heelOn').checked||state!=='IDLE'){out($('heelOn').checked?'Heel tap ignored (SOS already running)':'Heel tap ignored (heel-tap trigger is off)');return}
+ if(now-lastTap<=200)return; if(tapCount===0||now-firstTap>1500){tapCount=0;firstTap=now}
+ tapCount++;lastTap=now;out(`Heel tap ${tapCount}/3`);if(tapCount>=3){tapCount=0;handle(1)}}
+
+// ---- sound (optional) ----
+let ac,osc,gain;
+function audioInit(){if(ac||!$('sound').checked)return;try{ac=new AudioContext();osc=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;osc.connect(gain).connect(ac.destination);osc.start()}catch(e){ac=null}}
+function tone(on,f){if(!ac)return;gain.gain.value=on&&$('sound').checked?.08:0;if(f)osc.frequency.value=f}
+function beep(ms){tone(true,880);setTimeout(()=>tone(false),ms)}
+function siren(on){if(!on)tone(false)}
+
+// ---- main tick ----
+let last=performance.now();
+function tick(t){
+ const dt=Math.min(200,t-last);last=t;
+ const fast=!(pressed||state==='COUNTDOWN'||pressCount>0&&now-firstPress<=PRESS_WINDOW);
+ now+=dt*(fast?speed:1);
+ // walking + GPS
+ walkD+=dt*(fast?speed:1)/1000*1.3/MPP; const p=posAt(walkD);
+ $('me').setAttribute('cx',p[0]);$('me').setAttribute('cy',p[1]);$('pulse').setAttribute('cx',p[0]);$('pulse').setAttribute('cy',p[1]);
+ $('pulse').setAttribute('r',10+((t/40)%20));
+ const indoor=$('indoor').checked;
+ if(!indoor&&now>=fixAt){const ll=toLL(p);lastLat=ll.lat;lastLng=ll.lng;lastFix=now;if(!haveFix)out('GPS fix acquired');haveFix=true}
+ if(indoor&&fixAt<=now) fixAt=now+4000; // re-acquire 4 s after going outside
+ $('gpsTxt').textContent=indoor?'GPS: no signal (indoors)':haveFix?'GPS: fix ✓':'GPS: searching…';
+ $('sats').setAttribute('opacity',haveFix&&!indoor?1:.25);
+ const lp=$('lastPin');if(haveFix&&indoor){const q=[(lastLng-BASE.lng)*111000*Math.cos(BASE.lat*Math.PI/180)/MPP,420-(lastLat-BASE.lat)*111000/MPP];lp.setAttribute('cx',q[0]);lp.setAttribute('cy',q[1]);lp.setAttribute('opacity',1)}else lp.setAttribute('opacity',0);
+ $('lat').textContent=haveFix?lastLat.toFixed(6):'–';$('lng').textContent=haveFix?lastLng.toFixed(6):'–';
+ $('age').textContent=haveFix?Math.floor((now-lastFix)/1000)+' s':'–';
+ // button holds
+ if(pressed&&!longHandled){const held=now-pressStart;
+  if(state==='ACTIVE'&&held>=SAFE_PRESS){longHandled=true;handle(3)}
+  else if(state==='IDLE'&&held>=LONG_PRESS){longHandled=true;handle(2)}}
+ $('btnGlow').setAttribute('opacity',pressed?1:0);
+ // states
+ const loud=$('loud').checked; let led=false, wave=false;
+ if(state==='COUNTDOWN'){
+  if(now-stateStart>=COUNTDOWN) startSOS();
+  else{const on=Math.floor((now-stateStart)/250)%2===0;led=on;wave=on&&loud;tone(wave,880)}
+ }
+ if(state==='ACTIVE'){
+  led=true;
+  if(loud&&now-stateStart<SIREN){wave=true;const ph=(now/10)%200;tone(true,1000+(ph<100?ph:200-ph)*15)}else tone(false);
+  if(updatesSent<NUM_UPDATES&&now-lastUpdate>=UPDATE_EVERY){sendToAll(sosMsg(true),'sos');updatesSent++;lastUpdate=now}
+  if(updatesSent>=NUM_UPDATES&&now-stateStart>SIREN){setState('IDLE');out('All updates sent - back to waiting')}
+ } else if(state==='IDLE') tone(false);
+ const h=$('hint');
+ if(state==='IDLE'){h.className='hint';h.textContent=pressCount>0&&now-firstPress<=PRESS_WINDOW?`Press ${pressCount} of 3… keep going!`:'Walking home. Tap the button 3 times quickly, or hold it for 3 seconds.'}
+ else if(state==='COUNTDOWN'){h.className='hint cd';h.textContent=`SOS in ${Math.ceil((COUNTDOWN-(now-stateStart))/1000)} s — tap once to cancel a mistake.`}
+ else {h.className='hint act';h.textContent=pressed&&now-pressStart<SAFE_PRESS?`Keep holding… ${Math.ceil((SAFE_PRESS-(now-pressStart))/1000)} s to send “I am safe”`:'SOS active: family is getting her live location. Hold the button 5 s to send “I am safe”.'}
+ $('led').setAttribute('fill',led?'#ffc93c':'#3b0764');$('waves').setAttribute('opacity',wave?1:0);
+ // SMS queue
+ queue.sort((a,b)=>a.at-b.at);while(queue.length&&queue[0].at<=now)deliver(queue.shift());
+ // stats
+ $('clock').textContent=clk(now);$('sSms').textContent=smsCount;$('sUpd').textContent=`${updatesSent} / ${NUM_UPDATES}`;
+ $('sNext').textContent=state==='ACTIVE'&&updatesSent<NUM_UPDATES?Math.max(0,Math.ceil((UPDATE_EVERY-(now-lastUpdate))/1000))+' s':'–';
+ bat=Math.max(0,100-now/3600000*(90/800)*100);$('sBat').textContent=bat.toFixed(1)+'%';$('batBar').style.width=bat+'%';
+ $('batFill').setAttribute('width',106*bat/100);
+ requestAnimationFrame(tick);
+}
+function reset(){
+ now=0;pressed=false;pressCount=0;firstPress=-1e9;tapCount=0;firstTap=-1e9;lastTap=-1e9;haveFix=false;fixAt=6000;walkD=0;queue=[];smsCount=0;updatesSent=0;lastUpdate=0;
+ setState('IDLE');log.textContent='';$('press').classList.remove('down');tone(false);GUARD.forEach((g,i)=>$('ph'+i).innerHTML='<p class="empty">No messages yet</p>');
+ out('SafeStep ready (beep beep)');out('Waiting for GPS fix…');demoTimers.forEach(clearTimeout);demoTimers=[];
+}
+// ---- auto demo ----
+let demoTimers=[];
+function demo(){reset();out('— Auto demo: walking home, then 3 quick taps —');const at=(ms,f)=>demoTimers.push(setTimeout(f,ms));
+ at(7000,press);at(7150,release);at(7500,press);at(7650,release);at(8000,press);at(8150,release);
+ at(14500,()=>{setSpeed(60);out('— Fast-forward 60×: watch the 2-minute update —')});
+ at(19000,()=>{setSpeed(1);out('— Now holding the button 5 s: "I am safe" —');press()});at(24600,release);}
+function setSpeed(s){speed=s;document.querySelectorAll('.speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s))}
+
+// ---- events ----
+const pb=$('press');
+pb.addEventListener('pointerdown',e=>{e.preventDefault();pb.setPointerCapture?.(e.pointerId);press()});
+['pointerup','pointercancel'].forEach(ev=>pb.addEventListener(ev,release));
+pb.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'&&!/INPUT/.test(e.target.tagName)){e.preventDefault();press()}if(e.key==='h'||e.key==='H')heel()});
+document.addEventListener('keyup',e=>{if(e.code==='Space')release()});
+$('heel').addEventListener('click',heel);
+$('reset').addEventListener('click',reset);$('reset2').addEventListener('click',()=>{setSpeed(1);reset()});$('demo').addEventListener('click',demo);
+$('sound').addEventListener('change',()=>{if($('sound').checked)audioInit();else tone(false)});
+$('indoor').addEventListener('change',()=>out($('indoor').checked?'Went indoors: GPS signal lost, keeping last known location':'Back outside: GPS re-acquiring'));
+$('net').addEventListener('change',()=>out($('net').checked?'2G network back':'No 2G network (e.g. Jio SIM or no coverage)'));
+document.querySelectorAll('.speed button').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.s)));
+reset();requestAnimationFrame(t=>{last=t;tick(t)});
+}
+</script>
+</body>
+</html>
