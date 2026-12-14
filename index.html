@@ -257,8 +257,16 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
 /* avatars */
 .story .photo { justify-content: flex-start; align-items: flex-start; }
 .story .photo .avatar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(92%, 380px); height: auto; max-height: 94%; }
-.story .photo .dream { z-index: 1; }
-.story .photo img { z-index: 2; }
+.story .photo .dream { z-index: 3; }
+.story .photo img { z-index: 2; object-position: 50% 12%; }   /* keep faces in view */
+/* photo slideshow: photos/<name>-1.jpg, -2.jpg, ... are found automatically */
+.slides { position: absolute; inset: 0; z-index: 2; }
+.slides img { opacity: 0; transition: opacity .9s ease; }
+.slides img.on { opacity: 1; }
+.slides .dots { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 7px; z-index: 3; }
+.slides .dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .5); cursor: pointer; }
+.slides .dots button.on { background: #fff; width: 22px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .slides img { transition: none; } }
 /* video */
 .video-wrap { max-width: 900px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #000; box-shadow: var(--shadow); }
 .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
@@ -418,8 +426,8 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
               <path d="M90 112q10 9 20 0" stroke="#7a3b2e" stroke-width="3" fill="none" stroke-linecap="round"></path>
             </svg>
             <span class="dream"><svg aria-hidden="true"><use href="#i-heart"></use></svg>DREAM: DOCTOR</span>
-            <!-- To show a photo: upload a file named nazaahah.jpg next to this index.html. -->
-            <img src="nazaahah.jpg" alt="Nazaahah Iqbal" data-photo>
+            <!-- Photos rotate automatically. To add one: upload photos/nazaahah-3.jpg, -4.jpg ... (no code change). -->
+            <div class="slides" data-person="nazaahah" data-name="Nazaahah Iqbal" aria-label="Photos of Nazaahah"></div>
           </div>
           <div class="story-body">
             <span class="role">CO-FOUNDER · TECHNOLOGY &amp; IoT</span>
@@ -460,8 +468,8 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
               <path d="M90 117q10 10 20 0" stroke="#7a3b2e" stroke-width="3" fill="none" stroke-linecap="round"></path>
             </svg>
             <span class="dream"><svg aria-hidden="true"><use href="#i-plane"></use></svg>DREAM: PILOT <span class="ins" lang="ar" dir="rtl">إن شاء الله</span></span>
-            <!-- To show a photo: upload a file named fariha.jpg next to this index.html. -->
-            <img src="fariha.jpg" alt="Fariha Iqbal" data-photo>
+            <!-- Photos rotate automatically. To add one: upload photos/fariha-3.jpg, -4.jpg ... (no code change). -->
+            <div class="slides" data-person="fariha" data-name="Fariha Iqbal" data-delay="2000" aria-label="Photos of Fariha"></div>
           </div>
           <div class="story-body">
             <span class="role">CO-FOUNDER · TESTING &amp; OUTREACH</span>
@@ -632,6 +640,46 @@ var CONFIG = {
 (function () {
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // Founder photo slideshows. Finds photos/<person>-1.jpg, -2.jpg, ... by itself and stops at
+  // the first missing number. Add a photo = upload the next number; no code change needed.
+  document.querySelectorAll(".slides[data-person]").forEach(function (box) {
+    var person = box.getAttribute("data-person"), name = box.getAttribute("data-name") || "";
+    var delay = parseInt(box.getAttribute("data-delay") || "0", 10), MAX = 30, EVERY = 4000;
+    var imgs = [], cur = 0, timer = null, dots = null;
+
+    function show(n) {
+      imgs[cur].classList.remove("on"); if (dots) dots.children[cur].classList.remove("on");
+      cur = (n + imgs.length) % imgs.length;
+      imgs[cur].classList.add("on"); if (dots) dots.children[cur].classList.add("on");
+    }
+    function play() { clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, EVERY); }
+    function start() {
+      if (imgs.length < 2) return;
+      dots = document.createElement("div"); dots.className = "dots";
+      imgs.forEach(function (_, k) {
+        var b = document.createElement("button"); b.type = "button";
+        b.setAttribute("aria-label", "Photo " + (k + 1)); if (k === 0) b.className = "on";
+        b.addEventListener("click", function () { show(k); play(); });
+        dots.appendChild(b);
+      });
+      box.appendChild(dots);
+      setTimeout(play, delay);
+    }
+    function load(n) {
+      if (n > MAX) return start();
+      var img = new Image();
+      img.alt = name + " (photo " + n + ")";
+      img.onload = function () {
+        box.appendChild(img); imgs.push(img);
+        if (imgs.length === 1) { img.classList.add("on"); var h = box.parentNode.querySelector(".hint"); if (h) h.remove(); }
+        load(n + 1);
+      };
+      img.onerror = start;                       // first missing number = end of the list
+      img.src = "photos/" + person + "-" + n + ".jpg";
+    }
+    load(1);
+  });
 
   // Photos: show the uploaded photo, or keep the initial if the file isn't there yet.
   document.querySelectorAll("img[data-photo]").forEach(function (img) {
