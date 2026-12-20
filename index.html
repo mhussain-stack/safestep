@@ -272,6 +272,15 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .slides img, .slides video { transition: none; } }
 .slides .sound-btn { position: absolute; right: 12px; bottom: 36px; z-index: 4; border: 0; border-radius: 999px; padding: 8px 14px; font: 700 .85rem/1 var(--font-body); color: #2A0A1F; background: #FFC93C; box-shadow: 0 4px 14px rgb(0 0 0 / .35); cursor: pointer; }
 .slides .sound-btn[hidden] { display: none; }
+/* Fariha's Focus Timer card */
+.project .photo .placeholder { font-size: clamp(5rem, 4rem + 4vw, 8rem); line-height: 1; margin: auto; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
+.project .photo { align-items: center; justify-content: center; }
+.stories .story.project, .stories .story.project:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+.project .photo { aspect-ratio: 16 / 9; min-height: 0; order: 0 !important; background: linear-gradient(135deg, #0e6e6a, #08413f); }
+.project .slides img, .project .slides video { object-position: 50% 50%; }
+.project .photo .dream { position: absolute; top: 18px; left: 18px; }
+.project .next-up { background: var(--teal-soft); color: var(--fg); border-radius: 12px; padding: 12px 14px; font-size: .95rem; margin: 0; }
+.project .next-up b { color: var(--teal); }
 /* video */
 .video-wrap { max-width: 900px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #000; box-shadow: var(--shadow); }
 .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
@@ -473,6 +482,27 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
             </div>
             <p class="sign">Fariha Iqbal<small>Future pilot <span class="ins" lang="ar" dir="rtl">إن شاء الله</span> · youngest founder</small></p>
             <ul class="chips" aria-label="Interests"><li>Aviation</li><li>Prototype testing</li><li>Child safety</li><li>Big dreams</li></ul>
+          </div>
+        </article>
+
+        <!-- Fariha's own project. Photos/videos: upload photos/focus-timer-1.jpeg, -2.jpeg, -3.mp4 ... (no code change). -->
+        <article class="story story--f project" id="focus-timer" aria-labelledby="focus-timer-title">
+          <div class="photo photo--f">
+            <span class="placeholder" aria-hidden="true">🍅</span>
+            <span class="hint">Photo or video coming soon</span>
+            <div class="slides" data-person="focus-timer" data-name="Fariha's Focus Timer" aria-label="Photos of Fariha's Focus Timer"></div>
+          </div>
+          <div class="story-body">
+            <span class="role">FARIHA'S OWN PROJECT</span>
+            <h3 id="focus-timer-title">🍅 Fariha's Focus Timer</h3>
+            <p class="pull">“Fariha built her own focus timer, a little desk gadget that helps people study and work better.”</p>
+            <div class="story-text">
+              <p>Press a button and it starts a <strong>focus session</strong>, with a soft light glowing while you work. When it's time for a break, a <strong>cheerful tune</strong> plays and the light gently “breathes” to remind you to relax. When the break is over, a few beeps tell you to get back to work.</p>
+              <p>It's all <strong>controlled from a phone</strong>, with nothing to download. You can choose how long to focus and how long to rest, and watch a little 🍅 appear for every session you complete.</p>
+              <p>Fariha designed, built and programmed it herself. 💡</p>
+            </div>
+            <p class="next-up"><b>Next up:</b> a smart medicine reminder to help families care for their loved ones.</p>
+            <ul class="chips" aria-label="Project highlights"><li>Focus &amp; break timer</li><li>Light + music</li><li>Phone controlled</li><li>Built from scratch</li></ul>
           </div>
         </article>
       </div>
