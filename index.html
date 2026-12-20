@@ -270,6 +270,8 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
 .slides .dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .5); cursor: pointer; }
 .slides .dots button.on { background: #fff; width: 22px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .slides img, .slides video { transition: none; } }
+.slides .sound-btn { position: absolute; right: 12px; bottom: 36px; z-index: 4; border: 0; border-radius: 999px; padding: 8px 14px; font: 700 .85rem/1 var(--font-body); color: #2A0A1F; background: #FFC93C; box-shadow: 0 4px 14px rgb(0 0 0 / .35); cursor: pointer; }
+.slides .sound-btn[hidden] { display: none; }
 /* video */
 .video-wrap { max-width: 900px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #000; box-shadow: var(--shadow); }
 .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
@@ -645,6 +647,7 @@ var CONFIG = {
       cur = (n + items.length) % items.length;
       var el = items[cur];
       el.classList.add("on"); if (dots) dots.children[cur].classList.add("on");
+      syncSound();
       schedule();
     }
     function schedule() {
@@ -659,8 +662,28 @@ var CONFIG = {
         timer = setTimeout(function () { show(cur + 1); }, EVERY);
       }
     }
+    var soundBtn = null, soundOn = false;
+    function syncSound() {
+      if (!soundBtn) return;
+      var v = isVideo(items[cur]);
+      soundBtn.hidden = !v;
+      soundBtn.textContent = soundOn ? "\uD83D\uDD0A Sound on" : "\uD83D\uDD07 Tap for sound";
+      items.forEach(function (el) { if (isVideo(el)) el.muted = !soundOn; });
+    }
+    function makeSoundButton() {
+      if (soundBtn || !items.some(isVideo)) return;
+      soundBtn = document.createElement("button");
+      soundBtn.type = "button"; soundBtn.className = "sound-btn";
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn; syncSound();
+        var el = items[cur];
+        if (isVideo(el)) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+      });
+      box.appendChild(soundBtn); syncSound();
+    }
     function start() {
       if (!items.length) return;
+      makeSoundButton();
       if (items.length > 1) {
         dots = document.createElement("div"); dots.className = "dots";
         items.forEach(function (_, k) {
