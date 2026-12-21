@@ -272,6 +272,12 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .slides img, .slides video { transition: none; } }
 .slides .sound-btn { position: absolute; right: 12px; bottom: 36px; z-index: 4; border: 0; border-radius: 999px; padding: 8px 14px; font: 700 .85rem/1 var(--font-body); color: #2A0A1F; background: #FFC93C; box-shadow: 0 4px 14px rgb(0 0 0 / .35); cursor: pointer; }
 .slides .sound-btn[hidden] { display: none; }
+/* Behind the build */
+.build { margin: clamp(28px, 4vw, 44px) 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+.build-media { position: relative; aspect-ratio: 16 / 9; background: #1a1d24; }
+.build-media .slides img, .build-media .slides video { object-position: 50% 50%; }
+.build figcaption { padding: clamp(16px, 2.6vw, 24px) clamp(18px, 3vw, 30px); font: 700 clamp(1.15rem, 1rem + .8vw, 1.5rem)/1.35 var(--font-display); color: var(--fg); }
+.build .build-kicker { display: block; font: 600 .74rem/1 var(--font-mono); letter-spacing: .12em; color: var(--red); margin-bottom: 8px; }
 /* Fariha's Focus Timer card */
 .project .photo .placeholder { font-size: clamp(5rem, 4rem + 4vw, 8rem); line-height: 1; margin: auto; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
 .project .photo { align-items: center; justify-content: center; }
@@ -506,6 +512,14 @@ footer .sos b { color: #ff8fa1; font-size: 1.1rem; }
           </div>
         </article>
       </div>
+
+      <!-- Behind the build. More photos/videos: upload photos/build-2.jpeg, build-3.mp4 ... (no code change). -->
+      <figure class="build" id="behind-the-build">
+        <div class="build-media">
+          <div class="slides" data-person="build" data-name="Behind the build" aria-label="Behind the build photos"></div>
+        </div>
+        <figcaption><span class="build-kicker">BEHIND THE BUILD</span>Every safe step starts with a tangle of wires.</figcaption>
+      </figure>
 
       <p class="together">A doctor heals. A pilot brings everyone home. Together, they're building something that does a little of both: <em>keeping every girl safe until she gets home.</em></p>
     </div>
