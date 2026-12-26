@@ -248,7 +248,46 @@ p { margin: 0; }
 .site-tab:hover { transform: translateY(-1px); box-shadow: 0 0 0 5px rgb(255 255 255 / 0.28), 0 6px 18px rgb(0 0 0 / 0.3); color: #a6182f; }
 .site-tab .sym { font-size: 1.1rem; }
 .site-tab .shield { width: 20px; height: 20px; flex-shrink: 0; }
-whatsa@media (max-width: 860px) { .topbar .wrap { gap: 10px; } .topbar .site-tab { margin-left: auto; } .topbar .site-tab + .btn { margin-left: 0; } }
+@media (max-width: 860px) { .topbar .wrap { gap: 10px; } .topbar .site-tab { margin-left: auto; } .topbar .site-tab + .btn { margin-left: 0; } }
 .topbar .btn, .brand { white-space: nowrap; }
 @media (max-width: 420px) { .site-tab, .topbar .btn { padding: 0 10px; font-size: 0.82rem; } .site-tab { gap: 5px; } .brand { font-size: 0.82rem; gap: 6px; letter-spacing: 0; } .brand img { width: 28px; height: 28px; } }
 @media (max-width: 350px) { .topbar .site-tab + .btn { display: none; } }
+
+/* ---------- founder profile ---------- */
+#founder, #get-involved { scroll-margin-top: 64px; }
+.founder-more { color: var(--yellow); font-weight: 700; align-self: flex-start; padding-block: 6px; }
+.fstats { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.fstats li { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.fstats b { display: block; font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem); font-weight: 800; line-height: 1.15; color: var(--teal-dark); }
+.fstats span { color: var(--muted); font-size: 0.92rem; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.fcol { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.fcol .fcard { flex: 1; }
+.fcard { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 26px); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.fcard .rows { margin-top: 8px; }
+.rows li { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: 14px; padding-block: 11px; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows time { color: var(--teal-dark); font-weight: 700; font-size: 0.9rem; line-height: 1.7; white-space: nowrap; }
+.rows b { display: block; line-height: 1.4; }
+.rows span { color: var(--muted); font-size: 0.92rem; }
+.folds { margin-top: 24px; display: grid; gap: 12px; }
+.fold { background: var(--white); border: 1px solid var(--line); border-radius: 14px; }
+.fold summary { cursor: pointer; list-style: none; min-height: 60px; padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-weight: 700; font-size: var(--step-1); color: var(--navy); position: relative; padding-right: 56px; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: ""; position: absolute; right: 26px; top: 50%; width: 9px; height: 9px; border: solid var(--teal); border-width: 0 3px 3px 0; transform: translateY(-70%) rotate(45deg); }
+.fold[open] summary::after { transform: translateY(-20%) rotate(225deg); }
+.fold summary small { font-weight: 500; font-size: 0.9rem; color: var(--muted); }
+.fold-body { padding: 0 22px 20px; overflow-wrap: anywhere; }
+.fold h4 { margin: 18px 0 4px; color: var(--navy); font-size: 1rem; }
+.pubs { list-style: none; margin: 0; padding: 0; }
+.pubs li { padding-block: 12px; display: grid; gap: 2px; }
+.pubs li + li { border-top: 1px solid var(--line); }
+.pubs strong { line-height: 1.4; }
+.pubs span { font-size: 0.92rem; color: var(--muted); }
+.plain { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 75ch; }
+.forcid { margin-top: 20px; color: var(--muted); }
+/* the extra menu item needs more room, so the menu folds away a little earlier */
+@media (max-width: 960px) { .topnav { display: none; } .topbar .site-tab { margin-left: auto; } .topbar .site-tab + .btn { margin-left: 0; } }
+@media (max-width: 860px) { .fgrid { grid-template-columns: minmax(0, 1fr); } .fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .rows li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
